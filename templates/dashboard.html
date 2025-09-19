@@ -1,0 +1,528 @@
+{% extends "base.html" %}
+{% load profile_extras %}
+
+{% block title %}Smart Health Surveillance Dashboard • ASHA Health{% endblock %}
+
+{% block head %}
+<style>
+  .chart-container {
+    position: relative;
+    height: 16rem; /* 256px */
+    width: 100%;
+  }
+  
+  canvas {
+    max-height: 16rem !important;
+  }
+  
+  /* Optimize animations for better performance */
+  .card {
+    will-change: transform;
+  }
+  
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      will-change: auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="dashboardData()">
+  <!-- Header with animated title -->
+  <div class="hero bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl p-8" data-aos="fade-down">
+    <div class="hero-content text-center">
+      <div class="max-w-md">
+        <h1 class="text-4xl font-bold mb-4" data-aos="fade-up" data-aos-delay="200">
+          🏥 Smart Health Surveillance
+        </h1>
+        <p class="text-lg opacity-90" data-aos="fade-up" data-aos-delay="400">
+          Early Warning System for Water-borne Diseases
+        </p>
+        <div class="mt-4" data-aos="fade-up" data-aos-delay="600">
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-shield-check mr-2"></i>
+            Real-time Monitoring
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Enhanced KPIs Grid -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-aos="fade-up">
+    <!-- Total Locations -->
+    <div class="card bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-500 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-blue-600">Active Locations</p>
+            <p class="text-3xl font-bold text-blue-900">{{ kpis.total_locations }}</p>
+          </div>
+          <div class="text-blue-500">
+            <i class="lucide lucide-map-pin text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-blue-600">Monitoring in progress</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Reports -->
+    <div class="card bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-500 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-green-600">Today's Reports</p>
+            <p class="text-3xl font-bold text-green-900">{{ kpis.today_reports }}</p>
+          </div>
+          <div class="text-green-500">
+            <i class="lucide lucide-file-text text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-green-600">{{ kpis.total_cases_today }} total cases</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- High Risk Locations -->
+    <div class="card bg-gradient-to-br from-orange-50 to-red-100 border-l-4 border-orange-500 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-orange-600">High Risk Areas</p>
+            <p class="text-3xl font-bold text-orange-900">{{ kpis.high_risk_locations }}</p>
+          </div>
+          <div class="text-orange-500">
+            <i class="lucide lucide-alert-triangle text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-orange-600">Requires attention</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sensor Status -->
+    <div class="card bg-gradient-to-br from-purple-50 to-purple-100 border-l-4 border-purple-500 shadow-lg hover:shadow-xl transition-all duration-300">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-purple-600">Sensor Readings</p>
+            <p class="text-3xl font-bold text-purple-900">{{ kpis.today_sensors }}</p>
+          </div>
+          <div class="text-purple-500">
+            <i class="lucide lucide-activity text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-purple-600">{{ kpis.sensor_offline }} offline</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Risk Level Distribution -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="200">
+    <div class="card-body">
+      <h2 class="card-title text-2xl mb-6">
+        <i class="lucide lucide-pie-chart text-blue-500"></i>
+        Risk Level Distribution
+      </h2>
+      <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+        <div class="stat bg-green-50 rounded-lg p-4">
+          <div class="stat-figure text-green-500">
+            <i class="lucide lucide-shield-check text-3xl"></i>
+          </div>
+          <div class="stat-title text-green-600">Green (Safe)</div>
+          <div class="stat-value text-green-800">{{ kpis.alerts.Green }}</div>
+        </div>
+        <div class="stat bg-yellow-50 rounded-lg p-4">
+          <div class="stat-figure text-yellow-500">
+            <i class="lucide lucide-shield text-3xl"></i>
+          </div>
+          <div class="stat-title text-yellow-600">Yellow (Caution)</div>
+          <div class="stat-value text-yellow-800">{{ kpis.alerts.Yellow }}</div>
+        </div>
+        <div class="stat bg-orange-50 rounded-lg p-4">
+          <div class="stat-figure text-orange-500">
+            <i class="lucide lucide-shield-alert text-3xl"></i>
+          </div>
+          <div class="stat-title text-orange-600">Orange (Warning)</div>
+          <div class="stat-value text-orange-800">{{ kpis.alerts.Orange }}</div>
+        </div>
+        <div class="stat bg-red-50 rounded-lg p-4">
+          <div class="stat-figure text-red-500">
+            <i class="lucide lucide-shield-x text-3xl"></i>
+          </div>
+          <div class="stat-title text-red-600">Red (Critical)</div>
+          <div class="stat-value text-red-800">{{ kpis.alerts.Red }}</div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Charts Section -->
+  <div class="grid lg:grid-cols-2 gap-6" data-aos="fade-up" data-aos-delay="400">
+    <!-- Disease Trend Chart -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl mb-4">
+          <i class="lucide lucide-trending-up text-blue-500"></i>
+          Disease Trend (7 Days)
+        </h3>
+        <div class="chart-container">
+          <canvas id="diseaseChart"></canvas>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sensor Activity Chart -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl mb-4">
+          <i class="lucide lucide-activity text-purple-500"></i>
+          Sensor Activity
+        </h3>
+        <div class="chart-container">
+          <canvas id="sensorChart"></canvas>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Early Warning Indicators -->
+  {% if warning_indicators %}
+  <div class="card bg-gradient-to-r from-red-50 to-orange-50 border-l-4 border-red-500 shadow-xl" data-aos="fade-up" data-aos-delay="600">
+    <div class="card-body">
+      <h2 class="card-title text-xl text-red-800 mb-4">
+        <i class="lucide lucide-alert-circle text-red-500"></i>
+        Early Warning Indicators
+      </h2>
+      <div class="space-y-3">
+        {% for warning in warning_indicators %}
+        <div class="alert alert-warning shadow-lg">
+          <div>
+            <i class="lucide lucide-alert-triangle"></i>
+            <div>
+              <h3 class="font-bold">{{ warning.location.name }} ({{ warning.location.code }})</h3>
+              <div class="text-xs">{{ warning.indicator.message }}</div>
+            </div>
+          </div>
+          <div class="badge badge-error">{{ warning.indicator.severity }}</div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Top Symptom Clusters -->
+  {% if top_symptoms %}
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="800">
+    <div class="card-body">
+      <h3 class="card-title text-xl mb-4">
+        <i class="lucide lucide-bar-chart-3 text-green-500"></i>
+        Top Symptom Clusters
+      </h3>
+      <div class="space-y-3">
+        {% for symptom in top_symptoms %}
+        <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg">
+          <div class="flex items-center space-x-3">
+            <div class="w-3 h-3 bg-blue-500 rounded-full"></div>
+            <span class="font-medium">{{ symptom.symptom_cluster }}</span>
+          </div>
+          <div class="text-right">
+            <div class="font-bold">{{ symptom.total_cases }} cases</div>
+            <div class="text-sm text-gray-500">{{ symptom.count }} reports</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+    </div>
+  </div>
+  {% endif %}
+
+  <!-- Location Risk Summary -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="1000">
+    <div class="card-body">
+      <h3 class="card-title text-xl mb-4">
+        <i class="lucide lucide-map text-indigo-500"></i>
+        Location Risk Summary
+      </h3>
+      <div class="overflow-x-auto">
+        <table class="table table-zebra w-full">
+          <thead>
+            <tr>
+              <th>Location</th>
+              <th>Risk Level</th>
+              <th>Risk Score</th>
+              <th>Recent Cases</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for risk in location_risks %}
+            <tr>
+              <td>
+                <div class="flex items-center space-x-3">
+                  <div class="avatar placeholder">
+                    <div class="bg-neutral text-neutral-content rounded-full w-8">
+                      <span class="text-xs">{{ risk.location.code|slice:":2" }}</span>
+                    </div>
+                  </div>
+                  <div>
+                    <div class="font-bold">{{ risk.location.name }}</div>
+                    <div class="text-sm opacity-70">{{ risk.location.code }}</div>
+                  </div>
+                </div>
+              </td>
+              <td>
+                <div class="badge badge-{% if risk.risk_level == 'Green' %}success{% elif risk.risk_level == 'Yellow' %}warning{% elif risk.risk_level == 'Orange' %}warning{% else %}error{% endif %}">
+                  {{ risk.risk_level }}
+                </div>
+              </td>
+              <td>
+                <div class="flex items-center space-x-2">
+                  <div class="w-16 bg-gray-200 rounded-full h-2">
+                    <div class="bg-{% if risk.risk_level == 'Green' %}green{% elif risk.risk_level == 'Yellow' %}yellow{% elif risk.risk_level == 'Orange' %}orange{% else %}red{% endif %}-500 h-2 rounded-full" 
+                         style="width: {{ risk.risk_score|floatformat:0 }}%"></div>
+                  </div>
+                  <span class="text-sm">{{ risk.risk_score }}</span>
+                </div>
+              </td>
+              <td>{{ risk.recent_cases }}</td>
+              <td>
+                {% if risk.recent_cases > 5 %}
+                  <div class="badge badge-error">High Activity</div>
+                {% elif risk.recent_cases > 0 %}
+                  <div class="badge badge-warning">Active</div>
+                {% else %}
+                  <div class="badge badge-success">Stable</div>
+                {% endif %}
+              </td>
+            </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- Recent Activity -->
+  <div class="grid lg:grid-cols-2 gap-6" data-aos="fade-up" data-aos-delay="1200">
+    <!-- Recent Health Reports -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl mb-4">
+          <i class="lucide lucide-file-text text-blue-500"></i>
+          Recent Health Reports
+        </h3>
+        <div class="space-y-3">
+          {% for report in recent_reports %}
+          <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+            <div class="flex items-center space-x-3">
+              <div class="avatar placeholder">
+                <div class="bg-blue-100 text-blue-600 rounded-full w-10">
+                  <i class="lucide lucide-user text-sm"></i>
+                </div>
+              </div>
+              <div>
+                <div class="font-medium">{{ report.location.name }}</div>
+                <div class="text-sm text-gray-500">{{ report.symptom_cluster }} • {{ report.reporter_type }}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="font-bold text-blue-600">{{ report.new_cases }} cases</div>
+              <div class="text-sm text-gray-500">{{ report.date }}</div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-8 text-gray-500">
+            <i class="lucide lucide-inbox text-4xl mb-2"></i>
+            <p>No recent reports</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+
+    <!-- Recent Sensor Readings -->
+    <div class="card bg-base-100 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl mb-4">
+          <i class="lucide lucide-activity text-purple-500"></i>
+          Recent Sensor Readings
+        </h3>
+        <div class="space-y-3">
+          {% for sensor in recent_sensors %}
+          <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+            <div class="flex items-center space-x-3">
+              <div class="avatar placeholder">
+                <div class="bg-purple-100 text-purple-600 rounded-full w-10">
+                  <i class="lucide lucide-droplet text-sm"></i>
+                </div>
+              </div>
+              <div>
+                <div class="font-medium">{{ sensor.location.name }}</div>
+                <div class="text-sm text-gray-500">{{ sensor.ts|date:"M d, H:i" }}</div>
+              </div>
+            </div>
+            <div class="text-right">
+              <div class="text-sm">
+                <span class="badge badge-outline">pH: {{ sensor.pH|default:"N/A" }}</span>
+                <span class="badge badge-outline">Turb: {{ sensor.turbidity|default:"N/A" }}</span>
+              </div>
+            </div>
+          </div>
+          {% empty %}
+          <div class="text-center py-8 text-gray-500">
+            <i class="lucide lucide-inbox text-4xl mb-2"></i>
+            <p>No recent sensor data</p>
+          </div>
+          {% endfor %}
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function dashboardData() {
+  return {
+    init() {
+      // Initialize charts
+      this.initDiseaseChart();
+      this.initSensorChart();
+    },
+    
+    initDiseaseChart() {
+      const ctx = document.getElementById('diseaseChart');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: {{ chart_labels|safe }},
+          datasets: [{
+            label: 'New Cases',
+            data: {{ chart_values|safe }},
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 2,
+            pointHoverRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 750,
+            easing: 'easeInOutQuart'
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)',
+                drawBorder: false
+              },
+              ticks: {
+                maxTicksLimit: 5
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                maxTicksLimit: 7
+              }
+            }
+          },
+          elements: {
+            point: {
+              hoverBackgroundColor: '#3b82f6'
+            }
+          }
+        }
+      });
+    },
+    
+    initSensorChart() {
+      const ctx = document.getElementById('sensorChart');
+      new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: {{ chart_labels|safe }},
+          datasets: [{
+            label: 'Sensor Readings',
+            data: {{ sensor_values|safe }},
+            backgroundColor: 'rgba(147, 51, 234, 0.8)',
+            borderColor: '#9333ea',
+            borderWidth: 1,
+            borderRadius: 4,
+            borderSkipped: false
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 750,
+            easing: 'easeInOutQuart'
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)',
+                drawBorder: false
+              },
+              ticks: {
+                maxTicksLimit: 5
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                maxTicksLimit: 7
+              }
+            }
+          }
+        }
+      });
+    }
+  }
+}
+</script>
+{% endblock %}

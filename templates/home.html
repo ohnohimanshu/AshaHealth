@@ -1,0 +1,276 @@
+{% extends "base.html" %}
+{% load profile_extras %}
+
+{% block title %}Smart Health Surveillance System • ASHA Health{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="homePage()">
+  <!-- Hero Section -->
+  <div class="hero min-h-[80vh] bg-gradient-to-br from-blue-600 via-purple-600 to-teal-600 text-white" data-aos="fade-down">
+    <div class="hero-content text-center">
+      <div class="max-w-4xl">
+        <h1 class="text-6xl font-bold mb-6" data-aos="fade-up" data-aos-delay="200">
+          🏥 Smart Health Surveillance
+        </h1>
+        <h2 class="text-3xl font-semibold mb-4" data-aos="fade-up" data-aos-delay="400">
+          Early Warning System
+        </h2>
+        <p class="text-xl opacity-90 mb-8" data-aos="fade-up" data-aos-delay="600">
+          AI-powered water-borne disease detection and prevention system for ASHA workers, 
+          clinics, and health officials across India.
+        </p>
+        
+        <div class="flex flex-wrap justify-center gap-4 mb-8" data-aos="fade-up" data-aos-delay="800">
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-shield-check mr-2"></i>
+            Real-time Monitoring
+          </div>
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-brain mr-2"></i>
+            AI-Powered Predictions
+          </div>
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-map mr-2"></i>
+            Geographic Visualization
+          </div>
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-alert-triangle mr-2"></i>
+            Early Warning Alerts
+          </div>
+        </div>
+        
+        <div class="flex flex-col sm:flex-row gap-4 justify-center" data-aos="fade-up" data-aos-delay="1000">
+          {% if user.is_authenticated %}
+            <a href="/dashboard/" class="btn btn-primary btn-lg">
+              <i class="lucide lucide-dashboard mr-2"></i>
+              Go to Dashboard
+            </a>
+            <a href="/map/" class="btn btn-outline btn-lg">
+              <i class="lucide lucide-map mr-2"></i>
+              View Disease Map
+            </a>
+          {% else %}
+            <a href="/accounts/login/" class="btn btn-primary btn-lg">
+              <i class="lucide lucide-log-in mr-2"></i>
+              Login
+            </a>
+            <a href="/accounts/signup/" class="btn btn-outline btn-lg">
+              <i class="lucide lucide-user-plus mr-2"></i>
+              Sign Up
+            </a>
+          {% endif %}
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Features Section -->
+  <div class="py-16" data-aos="fade-up">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-bold mb-4">Key Features</h2>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Comprehensive health surveillance system designed for water-borne disease prevention and early detection
+      </p>
+    </div>
+    
+    <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
+      <!-- Real-time Monitoring -->
+      <div class="card bg-gradient-to-br from-blue-50 to-blue-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">📊</div>
+          <h3 class="card-title text-xl justify-center mb-4">Real-time Monitoring</h3>
+          <p class="text-gray-600">
+            Continuous monitoring of water quality parameters and health indicators across multiple locations
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-primary">Live Data</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- AI Predictions -->
+      <div class="card bg-gradient-to-br from-purple-50 to-purple-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="400">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">🤖</div>
+          <h3 class="card-title text-xl justify-center mb-4">AI-Powered Predictions</h3>
+          <p class="text-gray-600">
+            Machine learning algorithms predict disease outbreaks and risk levels with high accuracy
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-secondary">ML Engine</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Geographic Visualization -->
+      <div class="card bg-gradient-to-br from-green-50 to-green-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="600">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">🗺️</div>
+          <h3 class="card-title text-xl justify-center mb-4">Disease Hotspot Map</h3>
+          <p class="text-gray-600">
+            Interactive maps showing disease risk levels and water quality across different regions
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-accent">Interactive</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Early Warning System -->
+      <div class="card bg-gradient-to-br from-orange-50 to-red-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="800">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">⚠️</div>
+          <h3 class="card-title text-xl justify-center mb-4">Early Warning Alerts</h3>
+          <p class="text-gray-600">
+            Proactive alerts and notifications for potential disease outbreaks and water quality issues
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-warning">Proactive</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Role-based Access -->
+      <div class="card bg-gradient-to-br from-teal-50 to-cyan-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="1000">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">👥</div>
+          <h3 class="card-title text-xl justify-center mb-4">Role-based Access</h3>
+          <p class="text-gray-600">
+            Tailored dashboards and features for ASHA workers, clinics, and health ministers
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-info">Multi-role</div>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Data Analytics -->
+      <div class="card bg-gradient-to-br from-indigo-50 to-blue-100 shadow-xl hover:shadow-2xl transition-all duration-300" data-aos="fade-up" data-aos-delay="1200">
+        <div class="card-body text-center">
+          <div class="text-6xl mb-4">📈</div>
+          <h3 class="card-title text-xl justify-center mb-4">Advanced Analytics</h3>
+          <p class="text-gray-600">
+            Comprehensive analytics and reporting for informed decision-making and policy planning
+          </p>
+          <div class="card-actions justify-center mt-6">
+            <div class="badge badge-neutral">Analytics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- How It Works Section -->
+  <div class="py-16 bg-gray-50" data-aos="fade-up">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-bold mb-4">How It Works</h2>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Simple 3-step process for effective health surveillance
+      </p>
+    </div>
+    
+    <div class="grid md:grid-cols-3 gap-8">
+      <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+        <div class="w-20 h-20 bg-blue-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">1</div>
+        <h3 class="text-2xl font-bold mb-4">Data Collection</h3>
+        <p class="text-gray-600">
+          ASHA workers and clinics submit health reports and sensor data through mobile-friendly forms
+        </p>
+      </div>
+      
+      <div class="text-center" data-aos="fade-up" data-aos-delay="400">
+        <div class="w-20 h-20 bg-purple-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">2</div>
+        <h3 class="text-2xl font-bold mb-4">AI Analysis</h3>
+        <p class="text-gray-600">
+          Machine learning algorithms analyze data patterns to predict disease risks and water quality issues
+        </p>
+      </div>
+      
+      <div class="text-center" data-aos="fade-up" data-aos-delay="600">
+        <div class="w-20 h-20 bg-green-500 text-white rounded-full flex items-center justify-center text-3xl font-bold mx-auto mb-6">3</div>
+        <h3 class="text-2xl font-bold mb-4">Action & Response</h3>
+        <p class="text-gray-600">
+          Health officials receive alerts and can take proactive measures to prevent disease outbreaks
+        </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Statistics Section -->
+  <div class="py-16" data-aos="fade-up">
+    <div class="text-center mb-16">
+      <h2 class="text-4xl font-bold mb-4">System Impact</h2>
+      <p class="text-xl text-gray-600 max-w-3xl mx-auto">
+        Making a difference in public health surveillance across India
+      </p>
+    </div>
+    
+    <div class="grid md:grid-cols-4 gap-8">
+      <div class="text-center" data-aos="fade-up" data-aos-delay="200">
+        <div class="text-4xl font-bold text-blue-600 mb-2">1000+</div>
+        <div class="text-gray-600">Locations Monitored</div>
+      </div>
+      
+      <div class="text-center" data-aos="fade-up" data-aos-delay="400">
+        <div class="text-4xl font-bold text-green-600 mb-2">500+</div>
+        <div class="text-gray-600">ASHA Workers</div>
+      </div>
+      
+      <div class="text-center" data-aos="fade-up" data-aos-delay="600">
+        <div class="text-4xl font-bold text-purple-600 mb-2">50+</div>
+        <div class="text-gray-600">Health Clinics</div>
+      </div>
+      
+      <div class="text-center" data-aos="fade-up" data-aos-delay="800">
+        <div class="text-4xl font-bold text-orange-600 mb-2">24/7</div>
+        <div class="text-gray-600">Monitoring</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Call to Action -->
+  <div class="py-16 bg-gradient-to-r from-blue-600 to-purple-600 text-white rounded-2xl" data-aos="fade-up">
+    <div class="text-center">
+      <h2 class="text-4xl font-bold mb-4">Ready to Get Started?</h2>
+      <p class="text-xl opacity-90 mb-8 max-w-2xl mx-auto">
+        Join the Smart Health Surveillance System and help prevent water-borne diseases in your community
+      </p>
+      
+      <div class="flex flex-col sm:flex-row gap-4 justify-center">
+        {% if user.is_authenticated %}
+          <a href="/dashboard/" class="btn btn-primary btn-lg">
+            <i class="lucide lucide-dashboard mr-2"></i>
+            Access Dashboard
+          </a>
+          <a href="/upload/health/" class="btn btn-outline btn-lg">
+            <i class="lucide lucide-upload mr-2"></i>
+            Submit Report
+          </a>
+        {% else %}
+          <a href="/accounts/signup/" class="btn btn-primary btn-lg">
+            <i class="lucide lucide-user-plus mr-2"></i>
+            Sign Up Now
+          </a>
+          <a href="/accounts/login/" class="btn btn-outline btn-lg">
+            <i class="lucide lucide-log-in mr-2"></i>
+            Login
+          </a>
+        {% endif %}
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function homePage() {
+  return {
+    init() {
+      // Initialize any home page specific functionality
+      console.log('Home page initialized');
+    }
+  }
+}
+</script>
+{% endblock %}

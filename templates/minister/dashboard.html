@@ -1,0 +1,404 @@
+{% extends "base.html" %}
+{% load profile_extras %}
+
+{% block title %}Minister Dashboard • ASHA Health{% endblock %}
+
+{% block head %}
+<style>
+  .chart-container {
+    position: relative;
+    height: 16rem; /* 256px */
+    width: 100%;
+  }
+  
+  canvas {
+    max-height: 16rem !important;
+  }
+  
+  /* Optimize animations for better performance */
+  .card {
+    will-change: transform;
+  }
+  
+  /* Reduce motion for users who prefer it */
+  @media (prefers-reduced-motion: reduce) {
+    .card {
+      will-change: auto;
+    }
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="ministerDashboard()">
+  <!-- Header -->
+  <div class="hero bg-gradient-to-r from-red-600 to-orange-600 text-white rounded-2xl p-8" data-aos="fade-down">
+    <div class="hero-content text-center">
+      <div class="max-w-4xl">
+        <h1 class="text-4xl font-bold mb-4" data-aos="fade-up" data-aos-delay="200">
+          🏛️ Health Minister Dashboard
+        </h1>
+        <p class="text-lg opacity-90" data-aos="fade-up" data-aos-delay="400">
+          Comprehensive overview of public health surveillance and disease prevention across the region
+        </p>
+        <div class="mt-4" data-aos="fade-up" data-aos-delay="600">
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-shield-check mr-2"></i>
+            Executive View
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Executive KPIs -->
+  <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6" data-aos="fade-up">
+    <!-- Total Locations -->
+    <div class="card bg-gradient-to-br from-blue-50 to-blue-100 border-l-4 border-blue-500 shadow-lg">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-blue-600">Total Locations</p>
+            <p class="text-3xl font-bold text-blue-900">{{ kpis.total_locations }}</p>
+          </div>
+          <div class="text-blue-500">
+            <i class="lucide lucide-map-pin text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-blue-600">Under surveillance</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Today's Reports -->
+    <div class="card bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-500 shadow-lg">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-green-600">Today's Reports</p>
+            <p class="text-3xl font-bold text-green-900">{{ kpis.today_reports }}</p>
+          </div>
+          <div class="text-green-500">
+            <i class="lucide lucide-file-text text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-green-600">Health reports received</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Sensor Readings -->
+    <div class="card bg-gradient-to-br from-purple-50 to-purple-100 border-l-4 border-purple-500 shadow-lg">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-purple-600">Sensor Readings</p>
+            <p class="text-3xl font-bold text-purple-900">{{ kpis.today_sensors }}</p>
+          </div>
+          <div class="text-purple-500">
+            <i class="lucide lucide-activity text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-purple-600">Water quality data</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Status -->
+    <div class="card bg-gradient-to-br from-orange-50 to-red-100 border-l-4 border-orange-500 shadow-lg">
+      <div class="card-body p-6">
+        <div class="flex items-center justify-between">
+          <div>
+            <p class="text-sm font-medium text-orange-600">System Status</p>
+            <p class="text-3xl font-bold text-orange-900">Active</p>
+          </div>
+          <div class="text-orange-500">
+            <i class="lucide lucide-shield-check text-4xl"></i>
+          </div>
+        </div>
+        <div class="mt-2">
+          <span class="text-xs text-orange-600">All systems operational</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Disease Trend Analysis -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="200">
+    <div class="card-body">
+      <h2 class="card-title text-2xl mb-6">
+        <i class="lucide lucide-trending-up text-blue-500"></i>
+        Disease Trend Analysis (7 Days)
+      </h2>
+      <div class="chart-container">
+        <canvas id="diseaseTrendChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+  <!-- Top Symptom Clusters -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="400">
+    <div class="card-body">
+      <h3 class="card-title text-xl mb-6">
+        <i class="lucide lucide-bar-chart-3 text-green-500"></i>
+        Top Symptom Clusters
+      </h3>
+      
+      {% if top_clusters %}
+      <div class="space-y-4">
+        {% for cluster in top_clusters %}
+        <div class="flex items-center justify-between p-4 bg-gray-50 rounded-lg">
+          <div class="flex items-center space-x-4">
+            <div class="w-12 h-12 bg-green-100 text-green-600 rounded-full flex items-center justify-center">
+              <i class="lucide lucide-activity text-xl"></i>
+            </div>
+            <div>
+              <div class="font-bold text-lg">{{ cluster.symptom_cluster }}</div>
+              <div class="text-sm text-gray-500">{{ cluster.count }} reports</div>
+            </div>
+          </div>
+          <div class="text-right">
+            <div class="text-2xl font-bold text-green-600">{{ cluster.count }}</div>
+            <div class="text-sm text-gray-500">reports</div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      {% else %}
+      <div class="text-center py-8 text-gray-500">
+        <i class="lucide lucide-inbox text-4xl mb-2"></i>
+        <p>No symptom cluster data available</p>
+      </div>
+      {% endif %}
+    </div>
+  </div>
+
+  <!-- Regional Health Status -->
+  <div class="grid lg:grid-cols-2 gap-6" data-aos="fade-up" data-aos-delay="600">
+    <!-- High Priority Areas -->
+    <div class="card bg-gradient-to-br from-red-50 to-orange-100 border-l-4 border-red-500 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl text-red-800 mb-4">
+          <i class="lucide lucide-alert-triangle text-red-500"></i>
+          High Priority Areas
+        </h3>
+        <div class="space-y-3">
+          <div class="alert alert-warning">
+            <i class="lucide lucide-alert-circle"></i>
+            <div>
+              <h4 class="font-bold">Immediate Attention Required</h4>
+              <div class="text-sm">Areas with high disease risk and water quality issues</div>
+            </div>
+          </div>
+          <div class="text-center py-4">
+            <div class="text-3xl font-bold text-red-600">0</div>
+            <div class="text-sm text-red-500">Critical areas identified</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- System Health -->
+    <div class="card bg-gradient-to-br from-green-50 to-green-100 border-l-4 border-green-500 shadow-xl">
+      <div class="card-body">
+        <h3 class="card-title text-xl text-green-800 mb-4">
+          <i class="lucide lucide-shield-check text-green-500"></i>
+          System Health
+        </h3>
+        <div class="space-y-4">
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">Data Collection</span>
+            <div class="badge badge-success">Active</div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">AI Analysis</span>
+            <div class="badge badge-success">Running</div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">Alert System</span>
+            <div class="badge badge-success">Operational</div>
+          </div>
+          <div class="flex items-center justify-between">
+            <span class="text-sm font-medium">Database</span>
+            <div class="badge badge-success">Healthy</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Items -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="800">
+    <div class="card-body">
+      <h3 class="card-title text-xl mb-6">
+        <i class="lucide lucide-clipboard-list text-indigo-500"></i>
+        Action Items & Recommendations
+      </h3>
+      
+      <div class="space-y-4">
+        <div class="alert alert-info">
+          <i class="lucide lucide-info"></i>
+          <div>
+            <h4 class="font-bold">Regular Monitoring</h4>
+            <div class="text-sm">Continue monitoring high-risk areas and maintain data collection protocols</div>
+          </div>
+        </div>
+        
+        <div class="alert alert-success">
+          <i class="lucide lucide-check-circle"></i>
+          <div>
+            <h4 class="font-bold">System Performance</h4>
+            <div class="text-sm">All surveillance systems are operating within normal parameters</div>
+          </div>
+        </div>
+        
+        <div class="alert alert-warning">
+          <i class="lucide lucide-alert-triangle"></i>
+          <div>
+            <h4 class="font-bold">Data Quality</h4>
+            <div class="text-sm">Ensure consistent data reporting from all ASHA workers and clinics</div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions -->
+  <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="1000">
+    <div class="card-body">
+      <h3 class="card-title text-xl mb-6">
+        <i class="lucide lucide-zap text-yellow-500"></i>
+        Quick Actions
+      </h3>
+      
+      <div class="grid md:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="/map/" class="btn btn-outline btn-lg">
+          <i class="lucide lucide-map mr-2"></i>
+          View Disease Map
+        </a>
+        
+        <a href="/dashboard/" class="btn btn-outline btn-lg">
+          <i class="lucide lucide-bar-chart-3 mr-2"></i>
+          Detailed Analytics
+        </a>
+        
+        <button class="btn btn-outline btn-lg" @click="exportReport()">
+          <i class="lucide lucide-download mr-2"></i>
+          Export Report
+        </button>
+        
+        <button class="btn btn-outline btn-lg" @click="sendAlerts()">
+          <i class="lucide lucide-bell mr-2"></i>
+          Send Alerts
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function ministerDashboard() {
+  return {
+    init() {
+      this.initDiseaseTrendChart();
+    },
+    
+    initDiseaseTrendChart() {
+      const ctx = document.getElementById('diseaseTrendChart');
+      new Chart(ctx, {
+        type: 'line',
+        data: {
+          labels: {{ chart_labels|safe }},
+          datasets: [{
+            label: 'New Cases',
+            data: {{ chart_values|safe }},
+            borderColor: '#3b82f6',
+            backgroundColor: 'rgba(59, 130, 246, 0.1)',
+            fill: true,
+            tension: 0.4,
+            pointRadius: 2,
+            pointHoverRadius: 4,
+            borderWidth: 2
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          animation: {
+            duration: 750,
+            easing: 'easeInOutQuart'
+          },
+          plugins: {
+            legend: {
+              display: true,
+              position: 'top',
+              labels: {
+                usePointStyle: true,
+                padding: 20
+              }
+            }
+          },
+          scales: {
+            y: {
+              beginAtZero: true,
+              grid: {
+                color: 'rgba(0, 0, 0, 0.05)',
+                drawBorder: false
+              },
+              ticks: {
+                maxTicksLimit: 5
+              }
+            },
+            x: {
+              grid: {
+                display: false
+              },
+              ticks: {
+                maxTicksLimit: 7
+              }
+            }
+          },
+          elements: {
+            point: {
+              hoverBackgroundColor: '#3b82f6'
+            }
+          }
+        }
+      });
+    },
+    
+    exportReport() {
+      this.showToast('Exporting report...', 'info');
+      // Implement report export functionality
+    },
+    
+    sendAlerts() {
+      this.showToast('Sending alerts to stakeholders...', 'info');
+      // Implement alert sending functionality
+    },
+    
+    showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `alert alert-${type} fixed top-4 right-4 z-50 shadow-lg`;
+      toast.innerHTML = `
+        <div>
+          <i class="lucide lucide-${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info'}"></i>
+          <span>${message}</span>
+        </div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  }
+}
+</script>
+{% endblock %}

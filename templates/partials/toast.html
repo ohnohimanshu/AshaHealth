@@ -1,0 +1,13 @@
+{% if message and message.tags %}
+<div class="alert alert-{{ message.tags }} shadow" hx-swap-oob="true" id="toast-container">
+  <span>{{ message }}</span>
+  <button class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">Close</button>
+  <script>setTimeout(()=>{try{document.currentScript.parentElement.remove()}catch(e){}},3000)</script>
+{% elif message %}
+<div class="alert alert-success shadow" hx-swap-oob="true" id="toast-container">
+  <span>{{ message }}</span>
+  <button class="btn btn-ghost btn-sm" onclick="this.parentElement.remove()">Close</button>
+  <script>setTimeout(()=>{try{document.currentScript.parentElement.remove()}catch(e){}},3000)</script>
+{% endif %}
+</div>
+

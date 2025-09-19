@@ -1,0 +1,22 @@
+{% extends "base.html" %}
+{% block title %}Node API Tester{% endblock %}
+{% block content %}
+<div class="card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title">Node API Tester</h2>
+    <form method="post" class="flex gap-2">
+      {% csrf_token %}
+      <input type="url" name="url" value="{{ default_url }}" placeholder="https://node.example/api" class="input input-bordered w-full" />
+      <button class="btn btn-primary">Send</button>
+    </form>
+    {% if result_json %}
+      <pre class="mt-4 p-3 bg-base-200 rounded overflow-x-auto">{{ result_json|json_script:"node_result" }}</pre>
+      <script>
+        const data = JSON.parse(document.getElementById('node_result').textContent);
+        const pre = document.querySelector('pre');
+        pre.textContent = JSON.stringify(data, null, 2);
+      </script>
+    {% endif %}
+  </div>
+{% endblock %}
+

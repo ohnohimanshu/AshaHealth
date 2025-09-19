@@ -1,0 +1,341 @@
+{% extends "base.html" %}
+{% load profile_extras %}
+
+{% block title %}Upload Sensor Data • ASHA Health{% endblock %}
+
+{% block content %}
+<div class="space-y-6" x-data="sensorForm()">
+  <!-- Header -->
+  <div class="hero bg-gradient-to-r from-purple-600 to-indigo-600 text-white rounded-2xl p-8" data-aos="fade-down">
+    <div class="hero-content text-center">
+      <div class="max-w-2xl">
+        <h1 class="text-4xl font-bold mb-4" data-aos="fade-up" data-aos-delay="200">
+          📡 Sensor Data Upload
+        </h1>
+        <p class="text-lg opacity-90" data-aos="fade-up" data-aos-delay="400">
+          Submit water quality sensor readings for real-time monitoring
+        </p>
+        <div class="mt-4" data-aos="fade-up" data-aos-delay="600">
+          <div class="badge badge-lg badge-outline">
+            <i class="lucide lucide-activity mr-2"></i>
+            Real-time Monitoring
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="grid lg:grid-cols-3 gap-6">
+    <!-- Upload Form -->
+    <div class="lg:col-span-2">
+      <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="200">
+        <div class="card-body">
+          <h2 class="card-title text-2xl mb-6">
+            <i class="lucide lucide-upload text-purple-500"></i>
+            Submit Sensor Reading
+          </h2>
+          
+          <form method="post" @submit="validateForm">
+            {% csrf_token %}
+            
+            <!-- Location Information -->
+            <div class="space-y-6">
+              <div class="form-control">
+                <label class="label">
+                  <span class="label-text font-medium">{{ form.location_code.label }}</span>
+                  <span class="label-text-alt text-red-500">*</span>
+                </label>
+                {{ form.location_code }}
+                {% if form.location_code.help_text %}
+                  <label class="label">
+                    <span class="label-text-alt text-gray-500">{{ form.location_code.help_text }}</span>
+                  </label>
+                {% endif %}
+              </div>
+            </div>
+            
+            <!-- Water Quality Parameters -->
+            <div class="divider">Water Quality Parameters</div>
+            
+            <div class="space-y-6">
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.pH.label }}</span>
+                  </label>
+                  {{ form.pH }}
+                  {% if form.pH.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.pH.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Optimal: 6.5-8.5</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.turbidity.label }}</span>
+                  </label>
+                  {{ form.turbidity }}
+                  {% if form.turbidity.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.turbidity.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Good: &lt;1 NTU</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.chlorine.label }}</span>
+                  </label>
+                  {{ form.chlorine }}
+                  {% if form.chlorine.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.chlorine.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Optimal: 0.2-2.0 mg/L</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.temp.label }}</span>
+                  </label>
+                  {{ form.temp }}
+                  {% if form.temp.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.temp.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Room temp: ~25°C</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+              
+              <div class="grid md:grid-cols-2 gap-4">
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.EC.label }}</span>
+                  </label>
+                  {{ form.EC }}
+                  {% if form.EC.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.EC.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Good: &lt;500 μS/cm</span>
+                    </div>
+                  </div>
+                </div>
+                
+                <div class="form-control">
+                  <label class="label">
+                    <span class="label-text font-medium">{{ form.battery.label }}</span>
+                  </label>
+                  {{ form.battery }}
+                  {% if form.battery.help_text %}
+                    <label class="label">
+                      <span class="label-text-alt text-gray-500">{{ form.battery.help_text }}</span>
+                    </label>
+                  {% endif %}
+                  <div class="mt-1">
+                    <div class="flex items-center space-x-2 text-xs text-gray-500">
+                      <span class="badge badge-outline badge-xs">Low: &lt;20%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Water Quality Assessment -->
+            <div class="divider">Quality Assessment</div>
+            
+            <div class="alert alert-info">
+              <i class="lucide lucide-info"></i>
+              <div>
+                <h3 class="font-bold">Water Quality Guidelines</h3>
+                <div class="text-sm mt-2 space-y-1">
+                  <div><strong>pH:</strong> 6.5-8.5 (neutral to slightly alkaline)</div>
+                  <div><strong>Turbidity:</strong> &lt;1 NTU (excellent), &lt;5 NTU (good)</div>
+                  <div><strong>Chlorine:</strong> 0.2-2.0 mg/L (adequate disinfection)</div>
+                  <div><strong>Temperature:</strong> 20-25°C (optimal for drinking)</div>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Submit Button -->
+            <div class="form-control mt-8">
+              <button type="submit" class="btn btn-primary btn-lg w-full" :disabled="isSubmitting">
+                <span x-show="!isSubmitting">
+                  <i class="lucide lucide-upload mr-2"></i>
+                  Submit Sensor Reading
+                </span>
+                <span x-show="isSubmitting" class="loading loading-spinner loading-md"></span>
+              </button>
+        </div>
+      </form>
+    </div>
+  </div>
+    </div>
+    
+    <!-- Recent Readings Sidebar -->
+    <div class="lg:col-span-1">
+      <div class="card bg-base-100 shadow-xl" data-aos="fade-up" data-aos-delay="400">
+    <div class="card-body">
+          <h3 class="card-title text-xl mb-4">
+            <i class="lucide lucide-history text-purple-500"></i>
+            Recent Readings
+          </h3>
+          
+          <div class="space-y-3">
+            {% for sensor in recent %}
+            <div class="flex items-center justify-between p-3 bg-gray-50 rounded-lg hover:bg-gray-100 transition-colors">
+              <div class="flex items-center space-x-3">
+                <div class="avatar placeholder">
+                  <div class="bg-purple-100 text-purple-600 rounded-full w-10">
+                    <i class="lucide lucide-droplet text-sm"></i>
+                  </div>
+                </div>
+                <div>
+                  <div class="font-medium text-sm">{{ sensor.location.name }}</div>
+                  <div class="text-xs text-gray-500">{{ sensor.ts|date:"M d, H:i" }}</div>
+                </div>
+              </div>
+              <div class="text-right">
+                <div class="text-sm space-y-1">
+                  <div class="flex items-center space-x-2">
+                    <span class="badge badge-outline badge-xs">pH: {{ sensor.pH|default:"N/A" }}</span>
+                    <span class="badge badge-outline badge-xs">Turb: {{ sensor.turbidity|default:"N/A" }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            {% empty %}
+            <div class="text-center py-8 text-gray-500">
+              <i class="lucide lucide-inbox text-4xl mb-2"></i>
+              <p class="text-sm">No recent readings</p>
+            </div>
+            {% endfor %}
+          </div>
+          
+          <div class="mt-6">
+            <a href="/map/" class="btn btn-outline btn-sm w-full">
+              <i class="lucide lucide-map mr-2"></i>
+              View Map
+            </a>
+          </div>
+        </div>
+      </div>
+      
+      <!-- Water Quality Status -->
+      <div class="card bg-gradient-to-br from-purple-50 to-purple-100 border-l-4 border-purple-500 mt-6" data-aos="fade-up" data-aos-delay="600">
+        <div class="card-body">
+          <h3 class="card-title text-lg text-purple-800 mb-4">
+            <i class="lucide lucide-droplet text-purple-500"></i>
+            Water Quality Status
+          </h3>
+          <div class="space-y-2">
+            <div class="flex justify-between">
+              <span class="text-sm text-purple-600">Today's Readings:</span>
+              <span class="font-bold text-purple-800">{{ recent|length }}</span>
+            </div>
+            <div class="flex justify-between">
+              <span class="text-sm text-purple-600">Active Sensors:</span>
+              <span class="font-bold text-purple-800">
+                {% for sensor in recent %}{% if sensor.battery and sensor.battery > 20 %}1{% endif %}{% empty %}0{% endfor %}
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+function sensorForm() {
+  return {
+    isSubmitting: false,
+    
+    validateForm(event) {
+      this.isSubmitting = true;
+      
+      // Basic validation
+      const requiredFields = ['location_code'];
+      let isValid = true;
+      
+      requiredFields.forEach(field => {
+        const input = document.querySelector(`[name="${field}"]`);
+        if (!input.value.trim()) {
+          input.classList.add('input-error');
+          isValid = false;
+        } else {
+          input.classList.remove('input-error');
+        }
+      });
+      
+      // Validate pH range
+      const pHInput = document.querySelector('[name="pH"]');
+      if (pHInput.value) {
+        const pH = parseFloat(pHInput.value);
+        if (pH < 0 || pH > 14) {
+          pHInput.classList.add('input-error');
+          isValid = false;
+        } else {
+          pHInput.classList.remove('input-error');
+        }
+      }
+      
+      if (!isValid) {
+        this.isSubmitting = false;
+        event.preventDefault();
+        this.showToast('Please check your input values', 'error');
+        return;
+      }
+      
+      // Show success message
+      this.showToast('Submitting sensor reading...', 'info');
+    },
+    
+    showToast(message, type = 'info') {
+      const toast = document.createElement('div');
+      toast.className = `alert alert-${type} fixed top-4 right-4 z-50 shadow-lg`;
+      toast.innerHTML = `
+        <div>
+          <i class="lucide lucide-${type === 'success' ? 'check-circle' : type === 'error' ? 'x-circle' : 'info'}"></i>
+          <span>${message}</span>
+        </div>
+      `;
+      
+      document.body.appendChild(toast);
+      
+      setTimeout(() => {
+        toast.remove();
+      }, 3000);
+    }
+  }
+}
+</script>
+{% endblock %}

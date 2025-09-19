@@ -1,0 +1,27 @@
+<form hx-get="{{ request.path }}" hx-target="#table-container" hx-push-url="true" class="grid grid-cols-1 sm:grid-cols-5 gap-3 items-end">
+  <div>
+    <label class="label"><span class="label-text">Start date</span></label>
+    <input type="date" name="start" value="{{ request.GET.start }}" class="input input-bordered w-full" />
+  </div>
+  <div>
+    <label class="label"><span class="label-text">End date</span></label>
+    <input type="date" name="end" value="{{ request.GET.end }}" class="input input-bordered w-full" />
+  </div>
+  <div>
+    <label class="label"><span class="label-text">Location code</span></label>
+    <input type="text" name="location_code" value="{{ request.GET.location_code }}" placeholder="e.g. L001" class="input input-bordered w-full" />
+  </div>
+  <div>
+    <label class="label"><span class="label-text">Reporter</span></label>
+    <select name="reporter_type" class="select select-bordered w-full">
+      <option value="">All</option>
+      <option value="ASHA" {% if request.GET.reporter_type == 'ASHA' %}selected{% endif %}>ASHA</option>
+      <option value="CLINIC" {% if request.GET.reporter_type == 'CLINIC' %}selected{% endif %}>CLINIC</option>
+    </select>
+  </div>
+  <div class="flex gap-2">
+    <button class="btn btn-primary">Apply</button>
+    <a href="{{ request.path }}" class="btn">Reset</a>
+  </div>
+</form>
+

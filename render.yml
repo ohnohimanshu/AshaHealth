@@ -1,0 +1,19 @@
+services:
+  - type: web
+    name: asha-health-app
+    env: python
+    plan: free
+    buildCommand: "pip install -r requirements.txt && python manage.py collectstatic --noinput"
+    startCommand: "gunicorn config.wsgi:application --preload --bind 0.0.0.0:10000"
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: "False"
+      # If the app uses the Node proxy endpoint, set this (optional):
+      # - key: NODE_API_URL
+      #   value: "https://example.com/api/data"
+    autoDeploy: true
+    healthCheckPath: "/"

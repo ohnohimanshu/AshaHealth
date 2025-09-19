@@ -1,0 +1,28 @@
+<div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+  <div class="stats shadow">
+    <div class="stat">
+      <div class="stat-title">Total Locations</div>
+      <div class="stat-value">{{ kpis.total_locations|default:0 }}</div>
+    </div>
+  </div>
+  <div class="stats shadow">
+    <div class="stat">
+      <div class="stat-title">Today's Reports</div>
+      <div class="stat-value">{{ kpis.today_reports|default:0 }}</div>
+    </div>
+  </div>
+  <div class="stats shadow">
+    <div class="stat">
+      <div class="stat-title">Today's Sensor Reads</div>
+      <div class="stat-value">{{ kpis.today_sensors|default:0 }}</div>
+    </div>
+  </div>
+  <div class="stats shadow">
+    <div class="stat">
+      <div class="stat-title">Alerts</div>
+      <div class="stat-value text-primary">{{ kpis.alerts_total|default:0 }}</div>
+      <div class="stat-desc text-xs">G {{ kpis.alerts.Green|default:0 }} • Y {{ kpis.alerts.Yellow|default:0 }} • O {{ kpis.alerts.Orange|default:0 }} • R {{ kpis.alerts.Red|default:0 }}</div>
+    </div>
+  </div>
+</div>
+

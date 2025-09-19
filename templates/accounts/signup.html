@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}Sign up{% endblock %}
+{% block content %}
+<div class="max-w-md mx-auto card bg-base-100 shadow">
+  <div class="card-body">
+    <h2 class="card-title">Create your account</h2>
+    <form method="post" class="grid gap-3">{% csrf_token %}
+      <label class="form-control"><span class="label"><span class="label-text">Email</span></span>{{ form.email }}</label>
+      <label class="form-control"><span class="label"><span class="label-text">Username</span></span>{{ form.username }}</label>
+      <label class="form-control"><span class="label"><span class="label-text">Password</span></span>{{ form.password }}</label>
+      <label class="form-control"><span class="label"><span class="label-text">Role</span></span>{{ form.role }}</label>
+      <button class="btn btn-primary">Sign up</button>
+    </form>
+    <p class="text-sm mt-2">Already have an account? <a class="link" href="/accounts/login/">Login</a></p>
+  </div>
+</div>
+{% endblock %}
+

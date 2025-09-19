@@ -1,0 +1,32 @@
+<div class="table-responsive" id="table-container">
+  <div class="flex justify-between items-center mb-2">
+    <div class="text-sm opacity-70">Showing {{ page_obj.start_index }}–{{ page_obj.end_index }} of {{ page_obj.paginator.count }}</div>
+    {% if export_url %}
+      <a href="{{ export_url }}{% if request.GET %}?{{ request.GET.urlencode }}{% endif %}" class="btn btn-sm">Export CSV</a>
+    {% endif %}
+  </div>
+  <div class="overflow-x-auto">
+    <table class="table table-zebra table-sm">
+      <thead>
+        {% block table_head %}{% endblock %}
+      </thead>
+      <tbody>
+        {% block table_body %}{% endblock %}
+      </tbody>
+    </table>
+  </div>
+  <div class="join mt-3">
+    {% if page_obj.has_previous %}
+      <a hx-get="?page={{ page_obj.previous_page_number }}&{{ request.GET.urlencode }}" hx-target="#table-container" class="join-item btn btn-sm">«</a>
+    {% else %}
+      <button class="join-item btn btn-sm" disabled>«</button>
+    {% endif %}
+    <button class="join-item btn btn-sm">Page {{ page_obj.number }} / {{ page_obj.paginator.num_pages }}</button>
+    {% if page_obj.has_next %}
+      <a hx-get="?page={{ page_obj.next_page_number }}&{{ request.GET.urlencode }}" hx-target="#table-container" class="join-item btn btn-sm">»</a>
+    {% else %}
+      <button class="join-item btn btn-sm" disabled>»</button>
+    {% endif %}
+  </div>
+</div>
+
